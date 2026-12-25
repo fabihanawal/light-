@@ -8,7 +8,7 @@ service cloud.firestore {
 
     // --- Primitive Helpers ---
     function isValidId(id) {
-      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function incoming() {
@@ -24,16 +24,18 @@ service cloud.firestore {
     }
 
     function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn() &&
+        ('email_verified' in request.auth.token) &&
+        request.auth.token.email_verified == true;
     }
 
     function isOwner(userId) {
-      return isVerified() && request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     function isAdmin() {
       return isVerified() && (
-        request.auth.token.email == 'tayebkjl@gmail.com' ||
+        ('email' in request.auth.token && request.auth.token.email.lower() == 'tayebkjl@gmail.com') ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -222,9 +224,10 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
-      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming()) &&
+      allow create: if isValidId(userId) && isVerified() && isOwner(userId) && isValidUserProfile(incoming()) &&
         incoming().uid == request.auth.uid &&
-        incoming().email == request.auth.token.email &&
+        ('email' in request.auth.token) &&
+        incoming().email.lower() == request.auth.token.email.lower() &&
         incoming().freeEntriesUsed == 0 &&
         incoming().paidCredits == 0 &&
         incoming().gamesPlayed == 0 &&
@@ -240,7 +243,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time && (
           isAdmin() ||
           // Action 1: Complete or edit personal profile
-          (isOwner(userId) &&
+          (isVerified() && isOwner(userId) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'age', 'institution', 'photoURL', 'profileComplete', 'declarationAccepted', 'updatedAt']) &&
             incoming().declarationAccepted == true &&
             incoming().fullName.size() >= 2 &&
@@ -249,14 +252,14 @@ service cloud.firestore {
             incoming().institution.size() >= 2
           ) ||
           // Action 2: Consume 1 free entry at game start
-          (isOwner(userId) &&
+          (isVerified() && isOwner(userId) &&
             existing().disqualified == false &&
             existing().profileComplete == true &&
             incoming().diff(existing()).affectedKeys().hasOnly(['freeEntriesUsed', 'updatedAt']) &&
             incoming().freeEntriesUsed == existing().freeEntriesUsed + 1
           ) ||
           // Action 3: Consume 1 paid credit at game start
-          (isOwner(userId) &&
+          (isVerified() && isOwner(userId) &&
             existing().disqualified == false &&
             existing().profileComplete == true &&
             existing().paidCredits >= 1 &&
@@ -264,7 +267,7 @@ service cloud.firestore {
             incoming().paidCredits == existing().paidCredits - 1
           ) ||
           // Action 4: Record completed game result
-          (isOwner(userId) &&
+          (isVerified() && isOwner(userId) &&
             existing().disqualified == false &&
             incoming().diff(existing()).affectedKeys().hasOnly(['gamesPlayed', 'bestScore', 'bestTimeMs', 'updatedAt']) &&
             incoming().gamesPlayed == existing().gamesPlayed + 1 &&
@@ -280,7 +283,7 @@ service cloud.firestore {
       allow list: if true;
       allow create: if isValidId(userId) && isValidLeaderboardEntry(incoming()) && (
         isAdmin() ||
-        (isOwner(userId) &&
+        (isVerified() && isOwner(userId) &&
           incoming().userId == request.auth.uid &&
           incoming().disqualified == false &&
           incoming().updatedAt == request.time
@@ -289,7 +292,7 @@ service cloud.firestore {
       allow update: if isValidId(userId) && isValidLeaderboardEntry(incoming()) &&
         incoming().userId == existing().userId && (
           isAdmin() ||
-          (isOwner(userId) &&
+          (isVerified() && isOwner(userId) &&
             existing().disqualified == false &&
             incoming().disqualified == false &&
             incoming().updatedAt == request.time &&
@@ -306,7 +309,8 @@ service cloud.firestore {
       allow list: if isAdmin() || (isVerified() && resource.data.userId == request.auth.uid);
       allow create: if isValidId(paymentId) && isVerified() && isValidPaymentRequest(incoming()) &&
         incoming().userId == request.auth.uid &&
-        incoming().userEmail == request.auth.token.email &&
+        ('email' in request.auth.token) &&
+        incoming().userEmail.lower() == request.auth.token.email.lower() &&
         incoming().status == 'pending' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;

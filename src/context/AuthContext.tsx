@@ -49,36 +49,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadUserProfile = useCallback(async (firebaseUser: User) => {
     const uid = firebaseUser.uid;
     const userRef = doc(db, 'users', uid);
+
+    let snap;
     try {
-      const snap = await getDoc(userRef);
-      if (snap.exists()) {
-        setProfile(snap.data() as UserProfile);
-      } else {
-        const initial: UserProfile = {
-          uid,
-          email: firebaseUser.email || '',
-          photoURL: firebaseUser.photoURL || '',
-          fullName: '',
-          phone: '',
-          age: 0,
-          institution: '',
-          profileComplete: false,
-          declarationAccepted: false,
-          freeEntriesUsed: 0,
-          paidCredits: 0,
-          gamesPlayed: 0,
-          bestScore: 0,
-          bestTimeMs: 0,
-          disqualified: false,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        };
-        await setDoc(userRef, initial);
-        const created = await getDoc(userRef);
-        setProfile(created.exists() ? (created.data() as UserProfile) : initial);
-      }
+      snap = await getDoc(userRef);
     } catch (err) {
       handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+      return;
+    }
+
+    if (snap.exists()) {
+      setProfile(snap.data() as UserProfile);
+    } else {
+      const initialData: UserProfile = {
+        uid,
+        email: (firebaseUser.email || '').trim().toLowerCase(),
+        photoURL: (firebaseUser.photoURL || '').slice(0, 1000),
+        fullName: '',
+        phone: '',
+        age: 0,
+        institution: '',
+        profileComplete: false,
+        declarationAccepted: false,
+        freeEntriesUsed: 0,
+        paidCredits: 0,
+        gamesPlayed: 0,
+        bestScore: 0,
+        bestTimeMs: 0,
+        disqualified: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      try {
+        await setDoc(userRef, initialData);
+        setProfile({
+          ...initialData,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `users/${uid}`);
+        return;
+      }
     }
 
     // Check admin status from env allowlist + /admins/{uid}
@@ -118,7 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSigningIn(true);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
-      await loadUserProfile(cred.user);
       showToast('সফলভাবে লগইন হয়েছে!', 'success');
       return cred.user;
     } catch (err: unknown) {
@@ -133,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setSigningIn(false);
     }
-  }, [loadUserProfile, showToast]);
+  }, [showToast]);
 
   const signOutUser = useCallback(async () => {
     await signOut(auth);
