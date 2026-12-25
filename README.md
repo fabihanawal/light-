@@ -1,11 +1,58 @@
-<div align="center">
+# আলো-অন্ধকার: জ্ঞানকোষ (Alo-Andhakar: Gyankosh)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+> খেলতে হলে জানতে হবে, জানতে হলে পড়তে হবে!
 
-  <h1>Built with AI Studio</h2>
+একটি আধুনিক, আকর্ষণীয় ও মোবাইল-ফার্স্ট বাংলা এডুটেইনমেন্ট কুইজ গেম। নির্মিত হয়েছে **React (Vite)**, **Tailwind CSS**, **Framer Motion**, **Lucide React** এবং **Firebase (Auth, Firestore, Storage)** দিয়ে।
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **ডেভেলপার:** RSTSBD
+- **ফোন ও হোয়াটসঅ্যাপ:** [01755383039](https://wa.me/8801755383039)
+- **ইমেইল:** rstsbd@gmail.com
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+---
 
-</div>
+## প্রধান বৈশিষ্ট্যসমূহ
+
+- **মুভিং নোটিশ টিকার:** Firestore থেকে র‍্যান্ডম অর্ডারে সক্রিয় নোটিশ প্রদর্শন।
+- **হিরো স্লাইডশো গ্যালারি:** অটো-প্লে, ম্যানুয়াল অ্যারো ও ডট ইন্ডিকেটরসহ ডায়নামিক স্লাইডশো।
+- **লাইভ টপ ১০ লিডারবোর্ড ও পুরস্কার কাঠামো:** ১ম থেকে ১০ম স্থান পর্যন্ত পুরস্কার এবং লগইন করা ইউজারের জন্য Ghost Target ব্যানার।
+- **Google সাইন-ইন ও বাধ্যতামূলক প্রোফাইল ভেরিফিকেশন:** ভুল তথ্য দিলে প্রার্থিতা বাতিলের ঘোষণা ও সম্মতি।
+- **ফ্রি এন্ট্রি ও ৳২০ পেমেন্ট ফ্লো:** প্রতি ইউজারের জন্য ২টি ফ্রি এন্ট্রি; ৩য় এন্ট্রি থেকে bKash/Nagad/Rocket TrxID সাবমিট ও অ্যাডমিন অ্যাপ্রুভাল।
+- **ইন্টারঅ্যাক্টিভ গেমপ্লে ইঞ্জিন:** টেক্সট, ছবি ও শর্ট ভিডিও ক্লিপ প্রশ্ন, স্ট্রিক মাল্টিপ্লায়ার (`1x`, `2x`, `3x`), `৫০/৫০` ও `টাইম ফ্রিজ` লাইফলাইন, শেষ ৩০ সেকেন্ড **Sudden Death**, এবং `timeTakenMs` টাই-ব্রেকার।
+- **রোল-প্রোটেক্টেড অ্যাডমিন প্যানেল (`/admin`):** ওভারভিউ, প্রশ্ন ব্যাংক, স্লাইডশো, নোটিশ, পেমেন্ট অনুমোদন, ইউজার ভেরিফিকেশন, সিজন রিসেট, CSV এক্সপোর্ট ও সেটিংস।
+
+---
+
+## লোকাল সেটআপ
+
+1. ডিপেন্ডেন্সি ইনস্টল করুন:
+   ```bash
+   npm install
+   ```
+2. `.env.example` কপি করে `.env` ফাইল তৈরি করুন এবং আপনার Firebase কনফিগ ও অ্যাডমিন ইমেইল দিন:
+   ```bash
+   cp .env.example .env
+   ```
+3. ডেভেলপমেন্ট সার্ভার চালু করুন:
+   ```bash
+   npm run dev
+   ```
+
+---
+
+## Firebase সেটআপ (Auth, Firestore ও Rules)
+
+1. [Firebase Console](https://console.firebase.google.com/) এ একটি নতুন প্রোজেক্ট তৈরি করুন।
+2. **Authentication > Sign-in method** থেকে **Google** এনাবল করুন।
+3. **Firestore Database** তৈরি করুন এবং `firestore.rules` ফাইলের রুলসগুলো **Firestore > Rules** ট্যাবে পেস্ট করে **Publish** করুন।
+   - `firestore.rules`-এ আপনার নিজের অ্যাডমিন Gmail ঠিকানা `isAdmin()` ফাংশনে যুক্ত করুন অথবা `admins/{uid}` কালেকশনে `{ email, addedAt }` ডকুমেন্ট তৈরি করুন।
+4. Vercel-এ ডিপ্লয় করার সময় `.env.example`-এ থাকা সকল `VITE_FIREBASE_*` ও `VITE_ADMIN_EMAILS` Environment Variables যুক্ত করুন।
+5. `vercel.json` ফাইলটি SPA রাউটিং (`/admin` ইত্যাদি) স্বয়ংক্রিয়ভাবে সাপোর্ট করে।
+
+---
+
+## Vercel ডিপ্লয়মেন্ট
+
+1. প্রোজেক্টটি GitHub রিপোজিটরিতে পুশ করুন।
+2. [Vercel](https://vercel.com/) এ রিপোজিটরি ইমপোর্ট করুন (Framework Preset: **Vite**)।
+3. **Environment Variables**-এ `.env.example` অনুযায়ী মানগুলো যুক্ত করুন।
+4. **Deploy** বাটনে ক্লিক করুন।

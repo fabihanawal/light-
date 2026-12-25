@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Authorized admin account entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global application settings managed by admins.",
+      "type": "object",
+      "properties": {
+        "paymentNumber": { "type": "string", "maxLength": 24 },
+        "paymentInstructions": { "type": "string", "maxLength": 320 },
+        "entryFee": { "type": "number" },
+        "freeEntryLimit": { "type": "number" },
+        "seasonName": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentNumber", "entryFee", "freeEntryLimit", "seasonName", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Homepage scrolling marquee notice item.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["text", "active", "createdAt", "updatedAt"]
+    },
+    "Slide": {
+      "title": "Slide",
+      "description": "Homepage hero slideshow item.",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "ctaLink": { "type": "string", "maxLength": 200 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["imageUrl", "title", "subtitle", "ctaLabel", "ctaLink", "order", "active", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Quiz question supporting text, image, or short looping motion clip.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "format": { "type": "string", "enum": ["text", "image", "video"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 600 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "difficulty", "format", "text", "options", "correctIndex", "explanation", "mediaUrl", "active", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII and entry credits.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "age": { "type": "number" },
+        "institution": { "type": "string", "maxLength": 180 },
+        "profileComplete": { "type": "boolean" },
+        "declarationAccepted": { "type": "boolean" },
+        "freeEntriesUsed": { "type": "number" },
+        "paidCredits": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "bestTimeMs": { "type": "number" },
+        "disqualified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "photoURL",
+        "fullName",
+        "phone",
+        "age",
+        "institution",
+        "profileComplete",
+        "declarationAccepted",
+        "freeEntriesUsed",
+        "paidCredits",
+        "gamesPlayed",
+        "bestScore",
+        "bestTimeMs",
+        "disqualified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard ranking document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "institution": { "type": "string", "maxLength": 180 },
+        "bestScore": { "type": "number" },
+        "bestTimeMs": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "disqualified": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "institution", "bestScore", "bestTimeMs", "gamesPlayed", "disqualified", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "User TrxID payment submission for entry credit approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket"] },
+        "senderNumber": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "trxId": { "type": "string", "minLength": 4, "maxLength": 48 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "userEmail", "method", "senderNumber", "trxId", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Completed quiz round summary record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "score": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "maxStreak": { "type": "number" },
+        "timeTakenMs": { "type": "number" },
+        "entryType": { "type": "string", "enum": ["free", "paid"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "score", "correctCount", "totalQuestions", "maxStreak", "timeTakenMs", "entryType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Allowlisted admin UIDs."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global payment and entry limit settings."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Randomized marquee ticker notices."
+    },
+    "/slides/{slideId}": {
+      "schema": { "$ref": "#/entities/Slide" },
+      "description": "Homepage hero slideshow slides."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Quiz question bank across 6 Bengali categories."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user PII, profile verification status, and entry credit balances."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Entry fee payment requests awaiting admin approval."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "Completed quiz round logs."
+    }
+  }
+}

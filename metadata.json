@@ -1,0 +1,6 @@
+{
+  "name": "আলো-অন্ধকার: জ্ঞানকোষ",
+  "description": "খেলতে হলে জানতে হবে, জানতে হলে পড়তে হবে! বাংলা এডুটেইনমেন্ট কুইজ গেম ও লিডারবোর্ড প্রতিযোগিতা।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
